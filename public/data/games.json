@@ -1,11 +1,5 @@
 [
   {
-    "appid": 730,
-    "name": "Counter-Strike 2",
-    "hours": 3.4,
-    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg"
-  },
-  {
     "appid": 250820,
     "name": "SteamVR",
     "hours": 2.5,
@@ -34,5 +28,11 @@
     "name": "Tom Clancy's Rainbow Six Siege",
     "hours": 0.1,
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/359550/header.jpg"
+  },
+  {
+    "appid": 881100,
+    "name": "Noita",
+    "hours": 0.1,
+    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/881100/header.jpg"
   }
 ]
