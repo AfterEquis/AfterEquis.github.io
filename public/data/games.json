@@ -6,6 +6,12 @@
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/2483190/header.jpg"
   },
   {
+    "appid": 730,
+    "name": "Counter-Strike 2",
+    "hours": 1.2,
+    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg"
+  },
+  {
     "appid": 1238820,
     "name": "Battlefield 3™",
     "hours": 0.8,
@@ -20,7 +26,7 @@
   {
     "appid": 250820,
     "name": "SteamVR",
-    "hours": 0.5,
+    "hours": 0.4,
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/250820/header.jpg"
   },
   {
@@ -28,11 +34,5 @@
     "name": "Cyberpunk 2077",
     "hours": 0.3,
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg"
-  },
-  {
-    "appid": 1353230,
-    "name": "Bomb Rush Cyberfunk",
-    "hours": 0.2,
-    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/1353230/header.jpg"
   }
 ]
