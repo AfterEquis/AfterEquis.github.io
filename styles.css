@@ -27,7 +27,7 @@ border:1px solid rgba(255,255,255,.16);box-shadow:inset 3px 3px 4px -2px rgba(25
 .card.lens{backdrop-filter:url(#lens) blur(6px) saturate(1.9) brightness(1.12);-webkit-backdrop-filter:blur(10px) saturate(1.9) brightness(1.12)}
 .card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;background:linear-gradient(135deg,rgba(255,59,47,.85),transparent 38%,transparent 62%,rgba(47,75,255,.85));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .osd{font-family:var(--osd);font-size:22px;letter-spacing:.06em;color:var(--text);text-shadow:1px 0 var(--red),-1px 0 var(--blue)}
-.btn-osd{font-family:inherit;font-size:inherit;letter-spacing:inherit;color:inherit;text-shadow:inherit;background:none;border:none;padding:3px 8px;cursor:pointer;border-radius:6px;transition:background .2s,color .2s,transform .15s;display:inline-flex;align-items:center;min-height:36px}
+.btn-osd{font-family:inherit;font-size:inherit;letter-spacing:inherit;color:inherit;text-shadow:inherit;background:none;border:none;padding:3px 8px;cursor:pointer;border-radius:6px;transition:background .2s,color .2s,transform .15s;display:inline-flex;align-items:center;min-height:44px}
 .btn-osd:active{transform:scale(0.95)}
 .btn-osd.active{color:#4dff94;text-shadow:0 0 10px rgba(77,255,148,.7)}
 .btn-osd.flashing{animation:osd-flash .8s steps(2) infinite;color:#ff3b2f}
@@ -35,7 +35,7 @@ border:1px solid rgba(255,255,255,.16);box-shadow:inset 3px 3px 4px -2px rgba(25
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 26px}
 .bar.top{border-bottom:1px solid rgba(255,255,255,.12)}.bar.bot{border-top:1px solid rgba(255,255,255,.12)}
 .tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%}
-.tab{font:inherit;font-family:var(--osd);font-size:20px;letter-spacing:.05em;color:var(--muted);background:rgba(255,255,255,.07);border:1px solid transparent;border-radius:10px;padding:6px 14px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:36px;transition:background .2s,color .2s,transform .15s}
+.tab{font:inherit;font-family:var(--osd);font-size:20px;letter-spacing:.05em;color:var(--muted);background:rgba(255,255,255,.07);border:1px solid transparent;border-radius:10px;padding:6px 14px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:44px;transition:background .2s,color .2s,transform .15s}
 .tab:active{transform:scale(0.96)}
 .tab[aria-selected=true]{color:#fff;border-color:var(--red);box-shadow:0 0 0 1px var(--blue),0 0 14px rgba(47,75,255,.45)}
 :focus-visible{outline:2px solid var(--glow);outline-offset:3px;box-shadow:0 0 10px rgba(207,230,255,.5)}
@@ -367,7 +367,7 @@ body.paused .card::after{background:repeating-linear-gradient(0deg,rgba(0,0,0,.3
 .youtube-preview-error:hover{background:#242424}
 .spotify-card-artist{max-width:100%;color:#f5f5f5;font-family:var(--ui);font-size:clamp(24px,3vw,38px);font-weight:750;letter-spacing:-.055em;line-height:1.02;overflow-wrap:anywhere}
 .spotify-card-title{max-width:100%;color:#f5f5f5;font-family:var(--ui);font-size:14px;font-weight:500;line-height:1.2;overflow-wrap:anywhere}
-.spotify-card-meta{max-width:100%;margin-top:2px;color:#85858b;font-family:var(--ui);font-size:10px;line-height:1.2;white-space:normal}
+.spotify-card-meta{max-width:100%;margin-top:2px;color:#c7c7cc;font-family:var(--ui);font-size:11px;line-height:1.2;white-space:normal}
 .spotify-album-card.long-title .spotify-card-title{font-size:11px;line-height:1.15}
 @media(max-width:520px){.spotify-menu{padding:16px}.spotify-menu-header h2{font-size:22px}.spotify-menu-content{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.spotify-album-card{min-height:245px;padding:11px 8px 9px;border-radius:16px}.spotify-cover{width:72%}.spotify-card-artist{font-size:clamp(20px,5vw,28px)}.spotify-card-title{font-size:13px}.spotify-card-meta{font-size:9px}}
 @media(max-width:380px){.spotify-menu-content{grid-template-columns:minmax(0,1fr)}.spotify-album-card{min-height:290px}.spotify-cover{width:68%}}
@@ -397,14 +397,14 @@ body.paused .card::after{background:repeating-linear-gradient(0deg,rgba(0,0,0,.3
     justify-content:center;
     padding:6px 4px;
     font-size:clamp(11px,2.9vw,13.5px);
-    min-height:36px;
+    min-height:44px;
   }
   .bar.top #btn-play,
   .bar.top #btn-tracking{
     order:1;
     font-size:clamp(13.5px,3.7vw,16px);
     padding:3px 6px;
-    min-height:32px;
+    min-height:44px;
   }
   .bar.bot{
     padding:10px 12px;
@@ -583,6 +583,7 @@ body[data-theme="marathon"] .btns.marathon-only .btn{
   display:inline-flex;
   align-items:center;
   gap:7px;
+  min-height:40px;
 }
 .style-bullet{
   width:6px;
@@ -646,6 +647,7 @@ body[data-theme="marathon"] .normal-subbar{
   display:inline-flex;
   align-items:center;
   gap:7px;
+  min-height:40px;
 }
 .normal-style-btn:hover{
   background:rgba(255,255,255,0.14);
@@ -1417,3 +1419,11 @@ body[data-gaming-style="arcane"] .btns.marathon-only .btn{
 }
 
 
+
+/* prefers-reduced-motion: sin animaciones ni transiciones CSS.
+   El vídeo de fondo, el canvas y los glitches JS se paran en main.js. */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .track,.vhs-head,.grain{display:none!important}
+  .spotify-album-card:hover{transform:none}
+}

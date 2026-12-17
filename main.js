@@ -1,15 +1,28 @@
-import glitchGifUrl from './assets/glitch-bg.gif';
 import glitchVideoUrl from './assets/glitch-bg.mp4';
-import dedsecGifUrl from './assets/dedsec-bg.gif';
 import dedsecVideoUrl from './assets/dedsec-bg.mp4';
-import arcaneGifUrl from './assets/arcane-bg.gif';
 import arcaneVideoUrl from './assets/arcane-bg.mp4';
-import marathonGifUrl from './assets/marathon-bg.gif';
 import marathonVideoUrl from './assets/marathon-bg.mp4';
-import nothingGifUrl from './assets/nothing-bg.gif';
 import nothingVideoUrl from './assets/nothing-bg.mp4';
-import macosGifUrl from './assets/macos-bg.gif';
 import macosVideoUrl from './assets/macos-bg.mp4';
+import glitchPosterUrl from './assets/glitch-bg.webp';
+import macosPosterUrl from './assets/macos-bg.webp';
+import avatar0Url from './assets/avatar.jpg';
+import avatar1Url from './assets/avatar-1.jpg';
+import avatar2Url from './assets/avatar-2.jpg';
+import avatar3Url from './assets/avatar-3.jpg';
+import avatar4Url from './assets/avatar-4.jpg';
+import avatar5Url from './assets/avatar-5.jpg';
+
+// GIFs de fondo (~18 MB entre los seis): import dinámico para que solo se
+// descargue el del tema activo y únicamente si su vídeo no puede reproducirse.
+var BG_GIF_LOADERS = {
+  glitch: function () { return import('./assets/glitch-bg.gif').then(function (m) { return m.default; }); },
+  dedsec: function () { return import('./assets/dedsec-bg.gif').then(function (m) { return m.default; }); },
+  arcane: function () { return import('./assets/arcane-bg.gif').then(function (m) { return m.default; }); },
+  marathon: function () { return import('./assets/marathon-bg.gif').then(function (m) { return m.default; }); },
+  nothing: function () { return import('./assets/nothing-bg.gif').then(function (m) { return m.default; }); },
+  macos: function () { return import('./assets/macos-bg.gif').then(function (m) { return m.default; }); },
+};
 
 // Clickjacking / Framing Protection (permits same-origin & local dev)
 try {
@@ -27,7 +40,14 @@ var bgCanvas = document.getElementById('bg-canvas');
 var bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
 var bgVideo = document.getElementById('bg-video');
 var bgFallback = document.querySelector('.bg-glitch-fallback');
-var bgIsPaused = false;
+var reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+function prefersReducedMotion() {
+  return reducedMotionQuery.matches;
+}
+// Solo se mueve si el usuario pulsa PLAY explícitamente pese a reduced-motion.
+var motionOverride = false;
+var bgIsPaused = prefersReducedMotion();
+var pausedByReducedMotion = bgIsPaused;
 var bgTrackingGlitch = { active: false, intensity: 0, timer: 0, scanlines: [] };
 var mouseGlitchSparks = [];
 var safeStorage = {
@@ -120,84 +140,94 @@ var GLITCH_COLORS_MACOS = [
 ];
 
 // Dynamic background media handler (Video loops with GIF fallbacks for VHS, DedSec, Arcane, Marathon, Nothing, macOS)
-function showFallbackGif(targetGif) {
-  if (bgFallback) {
-    var gif = targetGif;
-    if (!gif) {
-      if (currentTheme === 'marathon') {
-        gif = currentGamingStyle === 'dedsec' ? dedsecGifUrl : (currentGamingStyle === 'arcane' ? arcaneGifUrl : marathonGifUrl);
-      } else {
-        if (currentNormalStyle === 'nothing') {
-          gif = nothingGifUrl;
-        } else if (currentNormalStyle === 'macos') {
-          gif = macosGifUrl;
-        } else {
-          gif = glitchGifUrl;
-        }
-      }
-    }
-    if (gif) {
+var BG_VIDEOS = {
+  glitch: glitchVideoUrl,
+  nothing: nothingVideoUrl,
+  macos: macosVideoUrl,
+  marathon: marathonVideoUrl,
+  dedsec: dedsecVideoUrl,
+  arcane: arcaneVideoUrl,
+};
+// Pósters estáticos para reduced-motion (solo existen para estos dos temas;
+// en el resto el fondo queda oscuro con la viñeta, sin descargar el vídeo).
+var BG_POSTERS = {
+  glitch: glitchPosterUrl,
+  macos: macosPosterUrl,
+};
+
+function currentBgKey() {
+  if (currentTheme === 'marathon') return currentGamingStyle;
+  return currentNormalStyle === 'vhs' ? 'glitch' : currentNormalStyle;
+}
+
+function motionIsReduced() {
+  return prefersReducedMotion() && !motionOverride;
+}
+
+function showFallbackGif(key) {
+  // Un GIF animado no es un fallback válido con reduced-motion.
+  if (motionIsReduced() || !bgFallback) return;
+  var loader = BG_GIF_LOADERS[key || currentBgKey()];
+  if (!loader) return;
+  loader()
+    .then(function (gif) {
+      if (motionIsReduced()) return;
       bgFallback.src = gif;
       bgFallback.style.display = 'block';
-    } else {
-      bgFallback.style.display = 'none';
-    }
-    if (bgVideo) bgVideo.style.display = 'none';
-  }
+      if (bgVideo) bgVideo.style.display = 'none';
+    })
+    .catch(function () {});
 }
 
 function updateBackgroundMedia() {
   if (!bgVideo) return;
-  var targetVideo = null;
-  var targetGif = null;
+  var key = currentBgKey();
+  var targetVideo = BG_VIDEOS[key];
 
-  if (currentTheme === 'vhs') {
-    if (currentNormalStyle === 'nothing') {
-      targetVideo = nothingVideoUrl;
-      targetGif = nothingGifUrl;
-    } else if (currentNormalStyle === 'macos') {
-      targetVideo = macosVideoUrl;
-      targetGif = macosGifUrl;
-    } else {
-      targetVideo = glitchVideoUrl;
-      targetGif = glitchGifUrl;
-    }
-  } else if (currentTheme === 'marathon') {
-    if (currentGamingStyle === 'dedsec') {
-      targetVideo = dedsecVideoUrl;
-      targetGif = dedsecGifUrl;
-    } else if (currentGamingStyle === 'arcane') {
-      targetVideo = arcaneVideoUrl;
-      targetGif = arcaneGifUrl;
-    } else {
-      targetVideo = marathonVideoUrl;
-      targetGif = marathonGifUrl;
-    }
-  }
-
-  if (targetVideo) {
-    bgVideo.style.display = 'block';
-    if (bgFallback) bgFallback.style.display = 'none';
-    var activeSrc = bgVideo.getAttribute('data-active-src');
-    if (activeSrc !== targetVideo) {
-      bgVideo.setAttribute('data-active-src', targetVideo);
-      bgVideo.src = targetVideo;
-      bgVideo.load();
-    }
-    if (!bgIsPaused) {
-      var p = bgVideo.play();
-      if (p !== undefined) {
-        p.catch(function () {
-          showFallbackGif(targetGif);
-        });
-      }
-    } else {
-      bgVideo.pause();
-    }
-  } else {
+  if (!targetVideo) {
     bgVideo.pause();
     bgVideo.style.display = 'none';
     if (bgFallback) bgFallback.style.display = 'none';
+    return;
+  }
+
+  if (motionIsReduced()) {
+    // Sin autoplay y sin descargar el MP4: póster estático si el tema lo tiene.
+    bgVideo.pause();
+    if (bgFallback) {
+      bgFallback.style.display = 'none';
+      bgFallback.removeAttribute('src');
+    }
+    var poster = BG_POSTERS[key];
+    if (poster) {
+      if (bgVideo.getAttribute('data-active-poster') !== poster) {
+        bgVideo.setAttribute('data-active-poster', poster);
+        bgVideo.poster = poster;
+      }
+      bgVideo.style.display = 'block';
+    } else {
+      bgVideo.style.display = 'none';
+    }
+    return;
+  }
+
+  bgVideo.style.display = 'block';
+  if (bgFallback) bgFallback.style.display = 'none';
+  var activeSrc = bgVideo.getAttribute('data-active-src');
+  if (activeSrc !== targetVideo) {
+    bgVideo.setAttribute('data-active-src', targetVideo);
+    bgVideo.src = targetVideo;
+    bgVideo.load();
+  }
+  if (!bgIsPaused) {
+    var playPromise = bgVideo.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(function () {
+        showFallbackGif(key);
+      });
+    }
+  } else {
+    bgVideo.pause();
   }
 }
 
@@ -208,6 +238,7 @@ if (bgVideo) {
 }
 
 function triggerBackgroundGlitch(intensity) {
+  if (motionIsReduced()) return;
   intensity = intensity || 0.8;
   var width = window.innerWidth;
   var height = window.innerHeight;
@@ -251,6 +282,28 @@ function setBackgroundPaused(paused) {
       updateBackgroundMedia();
     }
   }
+}
+
+// Si la preferencia del SO cambia en caliente, se aplica al momento
+// (sin pisar una pausa manual del usuario).
+if (typeof reducedMotionQuery.addEventListener === 'function') {
+  reducedMotionQuery.addEventListener('change', function (event) {
+    motionOverride = false;
+    if (event.matches) {
+      if (!bgIsPaused) {
+        pausedByReducedMotion = true;
+        setBackgroundPaused(true);
+        document.body.classList.add('paused');
+        if (typeof syncPlayButton === 'function') syncPlayButton();
+      }
+      updateBackgroundMedia();
+    } else if (pausedByReducedMotion) {
+      pausedByReducedMotion = false;
+      setBackgroundPaused(false);
+      document.body.classList.remove('paused');
+      if (typeof syncPlayButton === 'function') syncPlayButton();
+    }
+  });
 }
 
 (function initGlitchCanvas() {
@@ -1308,8 +1361,10 @@ function setBackgroundPaused(paused) {
   var lastTime = performance.now();
 
   function drawGlitchFrame(now) {
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    if (motionIsReduced()) {
       bgCtx.clearRect(0, 0, width, height);
+      // Se sigue programando el frame para reanudar si cambia la preferencia.
+      requestAnimationFrame(drawGlitchFrame);
       return;
     }
 
@@ -1387,7 +1442,7 @@ updateLens();
 window.addEventListener('resize', updateLens);
 
 function tear() {
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  if (motionIsReduced()) return;
   triggerBackgroundGlitch(0.7);
   var d = document.getElementById('td'),
     t = document.getElementById('tt'),
@@ -2071,7 +2126,7 @@ function switchTab(targetTab, isInteractive) {
     } else {
       playBlip();
     }
-    var isReduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var isReduced = motionIsReduced();
     if (!isReduced) {
       tear();
       document.body.classList.add('zap');
@@ -2091,7 +2146,7 @@ function switchTab(targetTab, isInteractive) {
   if (isInteractive && window.innerWidth <= 780) {
     var rightSection = document.querySelector('.right');
     if (rightSection) {
-      rightSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      rightSection.scrollIntoView({ behavior: motionIsReduced() ? 'auto' : 'smooth', block: 'nearest' });
     }
   }
 }
@@ -2138,7 +2193,7 @@ document.getElementById('d').textContent =
     .replace(',', '');
 
 function burst() {
-  if (bgIsPaused || matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  if (bgIsPaused || motionIsReduced()) {
     setTimeout(burst, 2500);
     return;
   }
@@ -2148,9 +2203,7 @@ function burst() {
   }, 320);
   setTimeout(burst, 6000 + Math.random() * 7000);
 }
-if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
-  setTimeout(burst, 3500);
-}
+setTimeout(burst, 3500);
 var s = 0,
   el = document.getElementById('t');
 setInterval(function () {
@@ -2207,6 +2260,7 @@ var ALLOWED_IMAGE_HOSTS = [
   'cdn.cloudflare.steamstatic.com',
   'steamcdn-a.akamaihd.net',
   'avatars.githubusercontent.com',
+  'scdn.co',
 ];
 
 function sanitizeImageUrl(url) {
@@ -2243,57 +2297,108 @@ function escapeHTML(str) {
   });
 }
 
-function renderRepos(repos, container) {
+// --- Contacto ---
+// TODO(Alberto): si quieres mostrar un email de contacto en "Sobre mí",
+// escríbelo aquí (p. ej. 'hola@ejemplo.com') y aparecerá como enlace mailto.
+// Déjalo vacío ('') para no publicar ningún email.
+const CONTACT_EMAIL = '';
+
+(function renderContactEmail() {
+  var slot = document.getElementById('contact-email');
+  if (!slot || !CONTACT_EMAIL) return;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(CONTACT_EMAIL)) return;
+  var a = document.createElement('a');
+  a.className = 'btn';
+  a.href = 'mailto:' + CONTACT_EMAIL;
+  var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', '#ml');
+  svg.appendChild(use);
+  a.appendChild(document.createTextNode('Email '));
+  a.appendChild(svg);
+  slot.appendChild(a);
+})();
+
+// --- Proyectos curados (lista blanca) ---
+// El escaparate lo decide esta lista, no la fecha de push: la API de GitHub
+// solo enriquece las tarjetas con estrellas. Sin API (o con 403) las tarjetas
+// se quedan tal cual; nunca se sustituyen por un mensaje de error.
+const CURATED_PROJECTS = [
+  {
+    repo: 'Afterwave',
+    name: 'Afterwave',
+    description:
+      'Combina varias salidas de audio y micrófonos a la vez en Linux con PipeWire: escucha y habla por varios dispositivos sin pelearte con la configuración.',
+    meta: 'Linux · PipeWire',
+    language: 'Shell',
+  },
+  {
+    repo: 'AfterGrid',
+    name: 'AfterGrid',
+    description:
+      'Chat cifrado por terminal, sin cuentas: creas una sala, compartes el enlace y a escribir.',
+    meta: 'Terminal · Cifrado',
+    language: 'Python',
+  },
+  {
+    repo: 'music-organizer',
+    name: 'music-organizer',
+    description:
+      'Descarga música y la organiza automáticamente por género en carpetas, lista para llevar en un USB.',
+    meta: 'CLI · Música',
+    language: 'Python',
+  },
+  {
+    repo: 'AudioVisual',
+    name: 'AudioVisual',
+    description:
+      'Guiones y proyectos de edición de vídeo y fotografía: el lado creativo, detrás del canal de YouTube.',
+    meta: 'Vídeo · Fotografía',
+    language: null,
+  },
+];
+
+function renderCuratedProjects(container, enrichmentByRepo) {
   container.textContent = '';
-  if (!repos || repos.length === 0) {
-    var emptyItem = document.createElement('div');
-    emptyItem.className = 'item';
-    var emptyP = document.createElement('p');
-    emptyP.textContent = 'No hay repositorios públicos disponibles.';
-    emptyItem.appendChild(emptyP);
-    container.appendChild(emptyItem);
-    return;
-  }
-
   var fragment = document.createDocumentFragment();
-  repos.forEach(function (repo) {
-    if (!repo || typeof repo !== 'object') return;
-
+  CURATED_PROJECTS.forEach(function (project) {
     var a = document.createElement('a');
     a.className = 'item';
-    var safeHref = sanitizeUrl(repo.html_url);
-    a.href = safeHref === '#' ? 'https://github.com/AfterEquis' : safeHref;
+    var safeHref = sanitizeUrl(
+      'https://github.com/' + GITHUB_USERNAME + '/' + project.repo,
+    );
+    a.href = safeHref === '#' ? 'https://github.com/' + GITHUB_USERNAME : safeHref;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
 
     var h3 = document.createElement('h3');
-    h3.textContent = repo.name || '';
+    h3.textContent = project.name;
     a.appendChild(h3);
 
-    var p = document.createElement('p');
-    p.textContent = repo.description || 'Sin descripción disponible.';
-    a.appendChild(p);
+    var desc = document.createElement('p');
+    desc.textContent = project.description;
+    a.appendChild(desc);
 
     var row = document.createElement('div');
     row.className = 'row';
 
-    var lang = repo.language;
-    if (lang) {
-      var color = LANG_COLORS[lang] || '#58a6ff';
-      var langSpan = document.createElement('span');
-      langSpan.className = 'lang';
-      langSpan.style.setProperty('--c', color);
-      langSpan.textContent = lang;
-      row.appendChild(langSpan);
-    } else {
-      row.appendChild(document.createElement('span'));
+    var metaSpan = document.createElement('span');
+    if (project.language) {
+      metaSpan.className = 'lang';
+      metaSpan.style.setProperty('--c', LANG_COLORS[project.language] || '#58a6ff');
     }
+    metaSpan.textContent = project.meta;
+    row.appendChild(metaSpan);
 
     var statsDiv = document.createElement('div');
-    if (repo.stargazers_count > 0) {
+    var extra = enrichmentByRepo
+      ? enrichmentByRepo[project.repo.toLowerCase()]
+      : null;
+    if (extra && extra.stargazers_count > 0) {
       var starSpan = document.createElement('span');
       starSpan.className = 'stat-badge';
-      starSpan.textContent = '⭐ ' + repo.stargazers_count;
+      starSpan.textContent = '⭐ ' + extra.stargazers_count;
       statsDiv.appendChild(starSpan);
     }
     row.appendChild(statsDiv);
@@ -2304,25 +2409,28 @@ function renderRepos(repos, container) {
   container.appendChild(fragment);
 }
 
-function renderError(container, message) {
-  container.textContent = '';
-  var item = document.createElement('div');
-  item.className = 'item';
-  var p = document.createElement('p');
-  p.textContent = message || '';
-  item.appendChild(p);
-  container.appendChild(item);
+function enrichmentFromRepos(repos) {
+  var map = {};
+  if (!Array.isArray(repos)) return map;
+  repos.forEach(function (repo) {
+    if (repo && typeof repo.name === 'string') {
+      map[repo.name.toLowerCase()] = repo;
+    }
+  });
+  return map;
 }
 
 async function loadGitHubRepos() {
   var container = document.getElementById('gh-repos');
   if (!container) return;
 
+  // Las tarjetas curadas se pintan siempre, sin depender de la red.
+  renderCuratedProjects(container, null);
+
   var cachedData = safeStorage.getItem(GITHUB_CACHE_KEY);
   var cachedTime = safeStorage.getItem(GITHUB_CACHE_TIME_KEY);
   var now = Date.now();
 
-  var hasValidCache = false;
   if (cachedData && cachedTime) {
     try {
       var parsed = JSON.parse(cachedData);
@@ -2331,11 +2439,11 @@ async function loadGitHubRepos() {
           return item && typeof item === 'object' && typeof item.name === 'string';
         });
         if (isValidSchema) {
-          renderRepos(parsed, container);
-          if (now - Number(cachedTime) < CACHE_TTL_MS) {
-            hasValidCache = true;
-            return;
-          }
+          renderCuratedProjects(container, enrichmentFromRepos(parsed));
+          if (now - Number(cachedTime) < CACHE_TTL_MS) return;
+          // Caché caducada pero buena: se queda pintada mientras se refresca.
+          // (Antes hasValidCache solo era true con caché fresca y un 403
+          // posterior sobrescribía estos datos con un mensaje de error.)
         } else {
           console.warn('[Security] Caché corrupta o inválida en localStorage, descartando.');
           safeStorage.removeItem(GITHUB_CACHE_KEY);
@@ -2351,15 +2459,7 @@ async function loadGitHubRepos() {
 
   var GITHUB_COOLDOWN_KEY = 'afterx_gh_cooldown';
   var cooldownUntil = Number(safeStorage.getItem(GITHUB_COOLDOWN_KEY) || 0);
-  if (now < cooldownUntil) {
-    if (!hasValidCache) {
-      renderError(
-        container,
-        'Límite de peticiones de GitHub alcanzado temporalmente. Puedes ver mis repositorios directamente en GitHub.',
-      );
-    }
-    return;
-  }
+  if (now < cooldownUntil) return;
 
   try {
     var response = await fetch(GITHUB_API_URL, {
@@ -2370,53 +2470,27 @@ async function loadGitHubRepos() {
     });
 
     if (!response.ok) {
-      if (hasValidCache) return;
+      // 403/429 u otro error: se conserva lo ya pintado (curado o caché).
       if (response.status === 403 || response.status === 429) {
-        // Enfriamiento de 5 minutos para no saturar la IP del cliente
         safeStorage.setItem(GITHUB_COOLDOWN_KEY, (now + 5 * 60 * 1000).toString());
-        renderError(
-          container,
-          'Límite de peticiones de GitHub alcanzado temporalmente. Puedes ver mis repositorios directamente en GitHub.',
-        );
-      } else {
-        renderError(
-          container,
-          'No se pudieron cargar los repositorios de GitHub en este momento.',
-        );
       }
       return;
     }
 
     var data = await response.json();
-    if (!Array.isArray(data)) {
-      if (!hasValidCache) {
-        renderError(container, 'Respuesta inesperada al obtener los repositorios.');
-      }
-      return;
-    }
+    if (!Array.isArray(data)) return;
 
-    var filteredRepos = data
-      .filter(function (repo) {
-        return !repo.fork;
-      })
-      .sort(function (a, b) {
-        var dateA = new Date(a.pushed_at || a.updated_at || 0).getTime();
-        var dateB = new Date(b.pushed_at || b.updated_at || 0).getTime();
-        return dateB - dateA;
-      });
+    var ownRepos = data.filter(function (repo) {
+      return repo && !repo.fork;
+    });
 
-    safeStorage.setItem(GITHUB_CACHE_KEY, JSON.stringify(filteredRepos));
+    safeStorage.setItem(GITHUB_CACHE_KEY, JSON.stringify(ownRepos));
     safeStorage.setItem(GITHUB_CACHE_TIME_KEY, now.toString());
 
-    renderRepos(filteredRepos, container);
+    renderCuratedProjects(container, enrichmentFromRepos(ownRepos));
   } catch (err) {
-    console.error('Error fetching GitHub repos:', err);
-    if (!hasValidCache) {
-      renderError(
-        container,
-        'No se pudo conectar con la API de GitHub en este momento.',
-      );
-    }
+    // Sin red: las tarjetas curadas (y la caché si la había) se quedan.
+    console.warn('No se pudo enriquecer proyectos desde la API de GitHub:', err);
   }
 }
 
@@ -2648,18 +2722,31 @@ loadSteamGames();
 // --- Interactive VHS Controls ---
 var btnPlay = document.getElementById('btn-play');
 var playClickTimer = null;
+function syncPlayButton() {
+  if (!btnPlay) return;
+  btnPlay.textContent = bgIsPaused ? '⏸ PAUSE' : '▶ PLAY';
+  btnPlay.classList.toggle('flashing', bgIsPaused);
+}
 function toggleVhsPlayback() {
   var willPause = !bgIsPaused;
+  pausedByReducedMotion = false;
+  // Pulsar PLAY es una decisión explícita: reactiva el movimiento aunque el
+  // sistema pida reduced-motion (las animaciones CSS siguen paradas).
+  motionOverride = !willPause;
   setBackgroundPaused(willPause);
   document.body.classList.toggle('paused', willPause);
-  btnPlay.textContent = willPause ? '⏸ PAUSE' : '▶ PLAY';
-  btnPlay.classList.toggle('flashing', willPause);
+  syncPlayButton();
   if (willPause) {
     pauseMusic();
   } else {
     resumeMusic();
     playToggleSfx();
   }
+}
+if (bgIsPaused) {
+  // Arranque con reduced-motion: estado pausado coherente desde el inicio.
+  document.body.classList.add('paused');
+  syncPlayButton();
 }
 if (btnPlay) {
   btnPlay.addEventListener('click', function () {
@@ -2679,27 +2766,33 @@ var activePreviewCard = null;
 var activePreviewMount = null;
 var ytApiPromise = null;
 
-// Las imágenes de portada siguen viniendo del oEmbed de Spotify; los enlaces
-// de cada tarjeta pueden abrir YouTube Music sin afectar a esta carga.
-document.querySelectorAll('.spotify-album-card[data-album-id]').forEach(function (card) {
-  var image = card.querySelector('.spotify-cover img');
-  if (!image) return;
-  var spotifyUrl = 'https://open.spotify.com/album/' + encodeURIComponent(card.dataset.albumId);
-  var endpoint = 'https://open.spotify.com/oembed?url=' + encodeURIComponent(spotifyUrl);
-  fetch(endpoint)
-    .then(function (response) {
-      if (!response.ok) throw new Error('Spotify oEmbed respondió ' + response.status);
-      return response.json();
-    })
-    .then(function (data) {
-      if (data.thumbnail_url) image.src = data.thumbnail_url;
-      else image.remove();
-    })
-    .catch(function (error) {
-      console.warn('No se pudo cargar la portada de ' + card.dataset.albumName + ':', error);
-      image.remove();
-    });
-});
+// Las portadas (oEmbed de Spotify) se piden la primera vez que se abre el
+// menú, no al cargar la página. Los enlaces abren YouTube Music.
+var albumCoversLoaded = false;
+function loadAlbumCovers() {
+  if (albumCoversLoaded) return;
+  albumCoversLoaded = true;
+  document.querySelectorAll('.spotify-album-card[data-album-id]').forEach(function (card) {
+    var image = card.querySelector('.spotify-cover img');
+    if (!image) return;
+    var spotifyUrl = 'https://open.spotify.com/album/' + encodeURIComponent(card.dataset.albumId);
+    var endpoint = 'https://open.spotify.com/oembed?url=' + encodeURIComponent(spotifyUrl);
+    fetch(endpoint)
+      .then(function (response) {
+        if (!response.ok) throw new Error('Spotify oEmbed respondió ' + response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        var safeThumb = sanitizeImageUrl(data && data.thumbnail_url);
+        if (safeThumb) image.src = safeThumb;
+        else image.remove();
+      })
+      .catch(function (error) {
+        console.warn('No se pudo cargar la portada de ' + card.dataset.albumName + ':', error);
+        image.remove();
+      });
+  });
+}
 
 function loadYouTubeIframeApi() {
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
@@ -2733,7 +2826,7 @@ function stopAlbumPreview() {
 
 function startAlbumPreview(card) {
   var videoId = card.dataset.ytVideo;
-  if (!videoId || activePreviewCard === card) return;
+  if (!videoId || activePreviewCard === card || motionIsReduced()) return;
   stopAlbumPreview();
   activePreviewCard = card;
   var cover = card.querySelector(".spotify-cover");
@@ -2833,8 +2926,11 @@ function startAlbumPreview(card) {
     stopAlbumPreview();
   });
 }
+var favoritesOpener = null;
 function openFavoritesMenu() {
   if (!favoritesMenu || !favoritesOverlay) return;
+  favoritesOpener = document.activeElement;
+  loadAlbumCovers();
   window.clearTimeout(playClickTimer);
   favoritesMenu.classList.add('active');
   favoritesOverlay.classList.add('active');
@@ -2844,13 +2940,31 @@ function openFavoritesMenu() {
 }
 function closeFavoritesMenu() {
   if (!favoritesMenu || !favoritesOverlay) return;
+  stopAlbumPreview();
   favoritesMenu.classList.remove('active');
   favoritesOverlay.classList.remove('active');
   favoritesMenu.setAttribute('aria-hidden', 'true');
   favoritesOverlay.setAttribute('aria-hidden', 'true');
-  if (btnPlay) btnPlay.focus();
+  var opener = favoritesOpener && favoritesOpener !== document.body ? favoritesOpener : btnPlay;
+  favoritesOpener = null;
+  if (opener) opener.focus();
 }
 if (btnPlay) btnPlay.addEventListener('dblclick', openFavoritesMenu);
+// Equivalente visible/táctil/teclado del doble clic: botón ♪ ÁLBUMES.
+var btnFavorites = document.getElementById('btn-favorites');
+if (btnFavorites) btnFavorites.addEventListener('click', openFavoritesMenu);
+// Previews al pasar el cursor (solo ratón fino; en táctil el toque abre el
+// álbum y con teclado no se dispara audio sin pedirlo).
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.querySelectorAll('.spotify-album-card[data-yt-video]').forEach(function (card) {
+    card.addEventListener('mouseenter', function () {
+      startAlbumPreview(card);
+    });
+    card.addEventListener('mouseleave', function () {
+      if (activePreviewCard === card) stopAlbumPreview();
+    });
+  });
+}
 if (favoritesClose) favoritesClose.addEventListener('click', closeFavoritesMenu);
 if (favoritesOverlay) favoritesOverlay.addEventListener('click', closeFavoritesMenu);
 document.addEventListener('keydown', function (event) {
@@ -3129,18 +3243,25 @@ if (sfxToggle) {
 
 // --- Avatar Secret Glitch Cycle (Triple Clic Secreto para Activar) ---
 var AVATAR_LIST = [
-  { src: './assets/avatar.jpg', alt: 'Smiley AfterX con glitch' },
-  { src: './assets/avatar-1.jpg', alt: 'Foto de AfterX con casco Mandalorian' },
-  { src: './assets/avatar-2.jpg', alt: 'Foto de AfterX con gafas y sudadera' },
-  { src: './assets/avatar-3.jpg', alt: 'Foto de AfterX con pasamontañas Nothing' },
-  { src: './assets/avatar-4.jpg', alt: 'Foto de AfterX selfie' },
-  { src: './assets/avatar-5.jpg', alt: 'Foto de AfterX en el espejo' },
+  { src: avatar0Url, alt: 'Smiley AfterX con glitch' },
+  { src: avatar1Url, alt: 'Foto de AfterX con casco Mandalorian' },
+  { src: avatar2Url, alt: 'Foto de AfterX con gafas y sudadera' },
+  { src: avatar3Url, alt: 'Foto de AfterX con pasamontañas Nothing' },
+  { src: avatar4Url, alt: 'Foto de AfterX selfie' },
+  { src: avatar5Url, alt: 'Foto de AfterX en el espejo' },
 ];
 
-AVATAR_LIST.forEach(function (item) {
-  var img = new Image();
-  img.src = item.src;
-});
+// Antes se precargaban las 6 fotos siempre (~465 KB) para un easter egg.
+// Ahora solo cuando hay intención de interactuar con el avatar.
+var avatarsPreloaded = false;
+function preloadAvatars() {
+  if (avatarsPreloaded) return;
+  avatarsPreloaded = true;
+  AVATAR_LIST.forEach(function (item) {
+    var img = new Image();
+    img.src = item.src;
+  });
+}
 
 var avatarBox = document.getElementById('avatar-box');
 var avatarImg = document.getElementById('avatar-img');
@@ -3153,7 +3274,7 @@ var autoRelockTimer = null;
 
 function switchAvatar(targetIndex) {
   if (avatarGlitching || !avatarBox || !avatarImg) return;
-  var isReduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var isReduced = motionIsReduced();
 
   playGlitchSfx();
 
@@ -3190,7 +3311,7 @@ function handleAvatarActivation() {
     }, 700);
 
     // Reacción micro-jitter sutil en cada clic previo
-    if (clickStreak < 3) {
+    if (clickStreak < 3 && !motionIsReduced()) {
       avatarBox.style.transform = 'scale(1.08) rotate(' + (clickStreak % 2 === 0 ? '-3deg' : '3deg') + ')';
       setTimeout(function () {
         avatarBox.style.transform = '';
@@ -3227,7 +3348,12 @@ function scheduleAutoRelock() {
 }
 
 if (avatarBox) {
-  avatarBox.addEventListener('click', handleAvatarActivation);
+  avatarBox.addEventListener('pointerenter', preloadAvatars);
+  avatarBox.addEventListener('focus', preloadAvatars);
+  avatarBox.addEventListener('click', function () {
+    preloadAvatars();
+    handleAvatarActivation();
+  });
   avatarBox.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
