@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AfterX</title>
-<meta name="description" content="Estudiante de informática y creador de contenido en español.">
+<title>AfterX — Linux, programación y vídeo en español</title>
+<meta name="description" content="AfterX (AfterEquis): estudiante de informática que construye herramientas para Linux y crea contenido en español. Proyectos de código abierto, setup y canal de YouTube.">
+<link rel="canonical" href="https://afterequis.github.io/">
 <meta name="theme-color" content="#05060a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://*.ytimg.com https://cdn.cloudflare.steamstatic.com https://steamcdn-a.akamaihd.net https://avatars.githubusercontent.com https://*.scdn.co https://*.spotifycdn.com; connect-src 'self' https://api.github.com https://open.spotify.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: data:; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'none';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
@@ -19,8 +20,8 @@
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://afterequis.github.io/">
-<meta property="og:title" content="AfterX">
-<meta property="og:description" content="Estudiante de informática y creador de contenido en español.">
+<meta property="og:title" content="AfterX — Linux, programación y vídeo en español">
+<meta property="og:description" content="Estudiante de informática que construye herramientas para Linux y crea contenido en español: proyectos de código abierto, setup y canal de YouTube.">
 <meta property="og:image" content="https://afterequis.github.io/assets/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -30,8 +31,8 @@
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="AfterX">
-<meta name="twitter:description" content="Estudiante de informática y creador de contenido en español.">
+<meta name="twitter:title" content="AfterX — Linux, programación y vídeo en español">
+<meta name="twitter:description" content="Estudiante de informática que construye herramientas para Linux y crea contenido en español: proyectos de código abierto, setup y canal de YouTube.">
 <meta name="twitter:image" content="https://afterequis.github.io/assets/og-image.jpg">
 <meta name="twitter:image:alt" content="AfterX - Estudiante de informática y creador de contenido en español">
 
@@ -40,9 +41,7 @@
 </head>
 <body>
 <div class="bg-glitch-layer" aria-hidden="true">
-  <video class="bg-glitch-video" id="bg-video" autoplay loop muted playsinline poster="./assets/glitch-bg.webp">
-    <source src="./assets/glitch-bg.mp4" type="video/mp4">
-  </video>
+  <video class="bg-glitch-video" id="bg-video" loop muted playsinline preload="none"></video>
   <img class="bg-glitch-fallback" alt="" loading="lazy">
   <div class="bg-glitch-vignette"></div>
   <canvas class="bg-canvas" id="bg-canvas"></canvas>
@@ -120,6 +119,13 @@
      <h2>Sobre mí</h2>
      <p class="txt">Soy After, estudiante de informática. Me interesan la programación, Linux y el hardware.</p>
      <p class="txt">En YouTube hago vídeos de opinión y comentario en español, en el canal AfterXEsp_. Esta página reúne lo que hago: mis proyectos y mi canal.</p>
+     <div class="sub">Contacto</div>
+     <p class="txt">¿Quieres hablar de un proyecto, colaborar o comentar un vídeo? Escríbeme por GitHub o pásate por el canal.</p>
+     <div class="btns">
+      <a class="btn" href="https://github.com/AfterEquis" target="_blank" rel="noopener noreferrer">GitHub <svg viewBox="0 0 16 16"><use href="#gh"/></svg></a>
+      <a class="btn" href="https://youtube.com/@afterxesp" target="_blank" rel="noopener noreferrer">YouTube <svg viewBox="0 0 24 24"><use href="#yt"/></svg></a>
+      <span id="contact-email"></span>
+     </div>
     </div>
     <div class="marathon-only">
      <h2 id="gaming-p1-title">// ARCHIVO: RUNNER AFTERX</h2>
@@ -138,7 +144,10 @@
      <h2>Proyectos</h2>
      <div class="sub">GitHub</div>
      <div id="gh-repos" class="repos-list">
-      <a class="item" href="https://github.com/AfterEquis/AudioVisual" target="_blank" rel="noopener noreferrer"><h3>AudioVisual</h3><p>Proyectos de edición de vídeo, fotografía y multimedia</p></a>
+      <a class="item" href="https://github.com/AfterEquis/Afterwave" target="_blank" rel="noopener noreferrer"><h3>Afterwave</h3><p>Combina varias salidas de audio y micrófonos a la vez en Linux con PipeWire: escucha y habla por varios dispositivos sin pelearte con la configuración.</p></a>
+      <a class="item" href="https://github.com/AfterEquis/AfterGrid" target="_blank" rel="noopener noreferrer"><h3>AfterGrid</h3><p>Chat cifrado por terminal, sin cuentas: creas una sala, compartes el enlace y a escribir.</p></a>
+      <a class="item" href="https://github.com/AfterEquis/music-organizer" target="_blank" rel="noopener noreferrer"><h3>music-organizer</h3><p>Descarga música y la organiza automáticamente por género en carpetas, lista para llevar en un USB.</p></a>
+      <a class="item" href="https://github.com/AfterEquis/AudioVisual" target="_blank" rel="noopener noreferrer"><h3>AudioVisual</h3><p>Guiones y proyectos de edición de vídeo y fotografía: el lado creativo, detrás del canal de YouTube.</p></a>
      </div>
      <div class="sub">YouTube</div>
     </div>
@@ -192,6 +201,7 @@
  <div class="bar bot">
   <span class="osd">AUX</span>
   <span class="osd hide" id="d"></span>
+  <button class="osd btn-osd" id="btn-favorites" type="button" aria-haspopup="dialog" aria-controls="spotify-menu" title="Álbumes favoritos">♪ ÁLBUMES</button>
   <button class="osd btn-osd" id="sfx-toggle" title="Activar / Desactivar efectos de audio retro" aria-label="Alternar efectos de sonido">SFX: OFF</button>
   <span class="osd" id="t">TIME 0:00:00</span>
  </div>
@@ -208,7 +218,7 @@
    <span class="spotify-cover"><img alt="Portada de OMAKASE" loading="lazy"></span><span class="spotify-card-artist">Álvaro Díaz</span><span class="spotify-card-title">OMAKASE</span><span class="spotify-card-meta">ÁLBUM · YOUTUBE MUSIC</span>
   </a>
   <a class="spotify-album-card" href="https://music.youtube.com/playlist?list=OLAK5uy_nizuDf-0xvgT7o2-Gl8l9FFn2J-iCeFTY" target="_blank" rel="noopener noreferrer" data-yt-video="NnOT0vrJEUs" data-album-id="1Lhv9Fe2KRk0NW3I14HsVY" data-album-name="USB" data-album-artist="Fred again..">
-   <span class="spotify-cover"><img alt="Portada de USB" loading="lazy"></span><span class="spotify-card-artist">again..</span><span class="spotify-card-title">USB</span><span class="spotify-card-meta">ÁLBUM · YOUTUBE MUSIC</span>
+   <span class="spotify-cover"><img alt="Portada de USB" loading="lazy"></span><span class="spotify-card-artist">Fred again..</span><span class="spotify-card-title">USB</span><span class="spotify-card-meta">ÁLBUM · YOUTUBE MUSIC</span>
   </a>
   <a class="spotify-album-card" href="https://music.youtube.com/playlist?list=OLAK5uy_nZlOAV4XGvPrhPvTqPU9yFlgCGwkwbNNQ" target="_blank" rel="noopener noreferrer" data-yt-video="iQgRB1jDT8I" data-album-id="7kfPf285KnlWUTbqaB1jnI" data-album-name="SAYONARA" data-album-artist="Álvaro Díaz">
    <span class="spotify-cover"><img alt="Portada de SAYONARA" loading="lazy"></span><span class="spotify-card-artist">Álvaro Díaz</span><span class="spotify-card-title">SAYONARA</span><span class="spotify-card-meta">ÁLBUM · YOUTUBE MUSIC</span>

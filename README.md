@@ -17,10 +17,10 @@ Diseñado con una estética retro-futurista estilo **VHS / CRT / Cyberpunk / Gli
     * **Marathon**: Estética de Runner táctico de alta visibilidad (amarillo/rojo, glifos tácticos, barrido láser y telemetría).
     * **DedSec**: Estética cyber-hacker inspirada en Watch Dogs (lluvia de código ASCII/hexadecimal, calavera procedural animada, crosshair ctOS y verde ácido/cian neón).
     * **Arcane**: Estética inspirada en la serie de Netflix (núcleo Hextech celestial y anillos Art Deco, partículas y ascuas de Shimmer violeta/esmeralda de Zaun, rayos arcanos y relámpagos inestables).
-* **Integración con GitHub API**:
-  * Carga dinámica de repositorios públicos de [@AfterEquis](https://github.com/AfterEquis).
-  * Exclusión automática de forks y ordenación por actividad reciente.
-  * Sistema de caché en `localStorage` (1 hora) y tolerancia a fallos/límites de cuota.
+* **Proyectos curados + GitHub API**:
+  * Lista blanca de proyectos destacados con descripción propia (Afterwave, AfterGrid, music-organizer y AudioVisual), visible aunque la API falle.
+  * La API de [@AfterEquis](https://github.com/AfterEquis) solo enriquece las tarjetas con estrellas; caché en `localStorage` (1 hora) y tolerancia a fallos/límites de cuota sin borrar datos buenos.
+  * Contacto visible (GitHub/YouTube). El email es opcional: constante `CONTACT_EMAIL` en `main.js`, vacía por defecto.
 * **Integración con YouTube**:
   * Consulta en tiempo de build del feed RSS de [@afterxesp](https://youtube.com/@afterxesp) mediante `scripts/fetch-youtube.js`.
   * Generación estática de `videos.json` sin exponer API keys en el cliente.
@@ -31,7 +31,7 @@ Diseñado con una estética retro-futurista estilo **VHS / CRT / Cyberpunk / Gli
   * Favicons adaptados para navegadores y dispositivos móviles.
 * **Accesibilidad y Rendimiento**:
   * Adaptación responsive optimizada para dispositivos móviles (390px).
-  * Soporte estricto para `prefers-reduced-motion` (desactiva sacudidas, aberraciones y animaciones continuas).
+  * Soporte para `prefers-reduced-motion`: para el vídeo de fondo (sin autoplay ni GIF animado), el canvas, los glitches y las animaciones/transiciones CSS. Pulsar PLAY lo reactiva explícitamente.
   * Navegación por pestañas accesible mediante teclado (WAI-ARIA con teclas de flecha, Home y End).
 
 ---
@@ -64,10 +64,11 @@ Diseñado con una estética retro-futurista estilo **VHS / CRT / Cyberpunk / Gli
 
 ## 🌐 Despliegue en GitHub Pages
 
-El proyecto incluye dos flujos de trabajo de **GitHub Actions** en `.github/workflows/`:
+El proyecto incluye tres flujos de trabajo de **GitHub Actions** en `.github/workflows/`:
 
 1. **`deploy.yml`**: Compila y publica automáticamente la web en GitHub Pages ante cada `push` a la rama `main` o `master`.
-2. **`update-videos.yml`**: Se ejecuta diariamente a las 06:00 UTC para revisar y actualizar el último vídeo del canal de YouTube.
+2. **`update-videos.yml`**: Se ejecuta diariamente a las 06:00 UTC para revisar y actualizar el último vídeo del canal de YouTube; si hay cambios, commitea y lanza `deploy.yml`.
+3. **`steam.yml`**: Actualiza los juegos recientes de Steam cada 6 horas y, si hay cambios, commitea y lanza `deploy.yml`.
 
 ### Pasos para activar GitHub Pages en tu repositorio:
 1. Sube este repositorio a tu cuenta de GitHub (por ejemplo en `https://github.com/AfterEquis/afterx` o como tu repositorio de usuario `AfterEquis.github.io`).
