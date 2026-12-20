@@ -12,16 +12,16 @@
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/460920/header.jpg"
   },
   {
-    "appid": 2483190,
-    "name": "Forza Horizon 6",
-    "hours": 2.5,
-    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/2483190/header.jpg"
-  },
-  {
     "appid": 730,
     "name": "Counter-Strike 2",
     "hours": 1.2,
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg"
+  },
+  {
+    "appid": 2483190,
+    "name": "Forza Horizon 6",
+    "hours": 0.9,
+    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/2483190/header.jpg"
   },
   {
     "appid": 1238820,
