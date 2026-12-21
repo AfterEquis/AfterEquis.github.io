@@ -18,21 +18,21 @@
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg"
   },
   {
-    "appid": 2483190,
-    "name": "Forza Horizon 6",
-    "hours": 0.9,
-    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/2483190/header.jpg"
-  },
-  {
-    "appid": 1238820,
-    "name": "Battlefield 3™",
-    "hours": 0.8,
-    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/1238820/header.jpg"
-  },
-  {
     "appid": 553850,
     "name": "HELLDIVERS™ 2",
     "hours": 0.7,
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/553850/header.jpg"
+  },
+  {
+    "appid": 945360,
+    "name": "Among Us",
+    "hours": 0.5,
+    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/945360/header.jpg"
+  },
+  {
+    "appid": 4705510,
+    "name": "Happy Wheels",
+    "hours": 0.2,
+    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/4705510/header.jpg"
   }
 ]
