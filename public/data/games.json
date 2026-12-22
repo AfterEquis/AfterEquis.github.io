@@ -6,6 +6,12 @@
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/359550/header.jpg"
   },
   {
+    "appid": 1233570,
+    "name": "Mirror's Edge™ Catalyst",
+    "hours": 3.2,
+    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/1233570/header.jpg"
+  },
+  {
     "appid": 460920,
     "name": "Steep",
     "hours": 2.8,
@@ -28,11 +34,5 @@
     "name": "Among Us",
     "hours": 0.5,
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/945360/header.jpg"
-  },
-  {
-    "appid": 4705510,
-    "name": "Happy Wheels",
-    "hours": 0.2,
-    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/4705510/header.jpg"
   }
 ]
