@@ -8,7 +8,7 @@
   {
     "appid": 1233570,
     "name": "Mirror's Edge™ Catalyst",
-    "hours": 3.2,
+    "hours": 3.3,
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/1233570/header.jpg"
   },
   {
@@ -18,16 +18,16 @@
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/460920/header.jpg"
   },
   {
+    "appid": 553850,
+    "name": "HELLDIVERS™ 2",
+    "hours": 2.6,
+    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/553850/header.jpg"
+  },
+  {
     "appid": 730,
     "name": "Counter-Strike 2",
     "hours": 1.2,
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg"
-  },
-  {
-    "appid": 553850,
-    "name": "HELLDIVERS™ 2",
-    "hours": 0.7,
-    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/553850/header.jpg"
   },
   {
     "appid": 945360,
