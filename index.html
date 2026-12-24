@@ -505,7 +505,8 @@ body.v2 .card.album .body{padding:10px 12px 12px;gap:4px}
 .card.album .artist{color:var(--dim);font-size:12px;line-height:1.5}
 /* ---------------- desplegables tipo Notion ----------------
    Cada sección se cierra y se abre desde su título, con el
-   triángulo girando como en Notion. Abiertas por defecto. */
+   triángulo girando como en Notion. Plegadas por defecto
+   y solo una abierta a la vez: al abrir otra, la anterior se cierra. */
 .shelf{transition:padding-bottom .45s ease}
 body.v2 .shelf.closed{padding-bottom:18px}
 .shelf-head{transition:margin-bottom .45s ease}
@@ -611,9 +612,9 @@ body.v2 .shelf-head h2{cursor:default}
       </div>
     </section>
 
-    <section class="shelf" aria-label="Repositorios">
+    <section class="shelf closed" aria-label="Repositorios">
       <div class="shelf-head">
-        <h2><button class="toggle-btn" type="button" aria-expanded="true" aria-controls="panel-repos"><span class="tri" aria-hidden="true"></span><span class="toggle-title"><span class="slash">//</span> repos</span><span class="meta">github.com/AfterEquis</span></button></h2>
+        <h2><button class="toggle-btn" type="button" aria-expanded="false" aria-controls="panel-repos"><span class="tri" aria-hidden="true"></span><span class="toggle-title"><span class="slash">//</span> repos</span><span class="meta">github.com/AfterEquis</span></button></h2>
       </div>
       <div class="toggle-panel" id="panel-repos"><div class="toggle-inner">
       <div class="row" id="rowRepos">
@@ -656,9 +657,9 @@ body.v2 .shelf-head h2{cursor:default}
       </div></div>
     </section>
 
-    <section class="shelf" aria-label="Vídeos de YouTube">
+    <section class="shelf closed" aria-label="Vídeos de YouTube">
       <div class="shelf-head">
-        <h2><button class="toggle-btn" type="button" aria-expanded="true" aria-controls="panel-youtube"><span class="tri" aria-hidden="true"></span><span class="toggle-title"><span class="slash">//</span> youtube</span><span class="meta">@afterxesp</span></button></h2>
+        <h2><button class="toggle-btn" type="button" aria-expanded="false" aria-controls="panel-youtube"><span class="tri" aria-hidden="true"></span><span class="toggle-title"><span class="slash">//</span> youtube</span><span class="meta">@afterxesp</span></button></h2>
       </div>
       <div class="toggle-panel" id="panel-youtube"><div class="toggle-inner">
       <div class="row" id="rowVideos">
@@ -698,9 +699,9 @@ body.v2 .shelf-head h2{cursor:default}
       </div></div>
     </section>
 
-    <section class="shelf" aria-label="Setup">
+    <section class="shelf closed" aria-label="Setup">
       <div class="shelf-head">
-        <h2><button class="toggle-btn" type="button" aria-expanded="true" aria-controls="panel-setup"><span class="tri" aria-hidden="true"></span><span class="toggle-title"><span class="slash">//</span> setup</span></button></h2>
+        <h2><button class="toggle-btn" type="button" aria-expanded="false" aria-controls="panel-setup"><span class="tri" aria-hidden="true"></span><span class="toggle-title"><span class="slash">//</span> setup</span></button></h2>
       </div>
       <div class="toggle-panel" id="panel-setup"><div class="toggle-inner">
       <dl class="setup-list">
@@ -720,9 +721,9 @@ body.v2 .shelf-head h2{cursor:default}
       </div></div>
     </section>
 
-    <section class="shelf" aria-label="Juegos de Steam">
+    <section class="shelf closed" aria-label="Juegos de Steam">
       <div class="shelf-head">
-        <h2><button class="toggle-btn" type="button" aria-expanded="true" aria-controls="panel-steam"><span class="tri" aria-hidden="true"></span><span class="toggle-title"><span class="slash">//</span> steam</span><span class="meta">últimas 2 semanas</span></button></h2>
+        <h2><button class="toggle-btn" type="button" aria-expanded="false" aria-controls="panel-steam"><span class="tri" aria-hidden="true"></span><span class="toggle-title"><span class="slash">//</span> steam</span><span class="meta">últimas 2 semanas</span></button></h2>
       </div>
       <div class="toggle-panel" id="panel-steam"><div class="toggle-inner">
       <div class="row" id="rowGames">
@@ -754,9 +755,9 @@ body.v2 .shelf-head h2{cursor:default}
       </div></div>
     </section>
 
-    <section class="shelf" aria-label="Álbumes favoritos">
+    <section class="shelf closed" aria-label="Álbumes favoritos">
       <div class="shelf-head">
-        <h2><button class="toggle-btn" type="button" aria-expanded="true" aria-controls="panel-albumes"><span class="tri" aria-hidden="true"></span><span class="toggle-title"><span class="slash">//</span> álbumes</span><span class="meta">favoritos</span></button></h2>
+        <h2><button class="toggle-btn" type="button" aria-expanded="false" aria-controls="panel-albumes"><span class="tri" aria-hidden="true"></span><span class="toggle-title"><span class="slash">//</span> álbumes</span><span class="meta">favoritos</span></button></h2>
       </div>
       <div class="toggle-panel" id="panel-albumes"><div class="toggle-inner">
       <div class="row album-row" id="rowAlbums">
@@ -1337,16 +1338,29 @@ body.v2 .shelf-head h2{cursor:default}
     })(li);
   }
 
-  /* desplegables tipo Notion: el título cierra y abre su sección;
-     al abrir, las tarjetas entran otra vez con avería y el título
+  /* desplegables tipo Notion: plegados de inicio y solo uno abierto
+     a la vez; al seleccionar otro, el que estaba abierto se cierra.
+     Al abrir, las tarjetas entran otra vez con avería y el título
      se descifra, como cuando se llega a la sección bajando */
   var toggleBtns = document.querySelectorAll(".toggle-btn");
   for(var tb = 0; tb < toggleBtns.length; tb++){
     toggleBtns[tb].addEventListener("click", function(){
       var shelf = this.closest(".shelf");
       if(!shelf) return;
-      var closed = shelf.classList.toggle("closed");
-      this.setAttribute("aria-expanded", closed ? "false" : "true");
+      var wasClosed = shelf.classList.contains("closed");
+      /* se cierra el que estuviera abierto, sea cual sea */
+      for(var o = 0; o < toggleBtns.length; o++){
+        var other = toggleBtns[o].closest(".shelf");
+        if(other) other.classList.add("closed");
+        toggleBtns[o].setAttribute("aria-expanded", "false");
+      }
+      /* y solo se abre el seleccionado si estaba plegado;
+         si ya estaba abierto, queda todo plegado */
+      var closed = !wasClosed;
+      if(wasClosed){
+        shelf.classList.remove("closed");
+        this.setAttribute("aria-expanded", "true");
+      }
       if(!closed && !reduced){
         var panelCards = shelf.querySelectorAll(".card");
         for(var i = 0; i < panelCards.length; i++){
@@ -1358,6 +1372,7 @@ body.v2 .shelf-head h2{cursor:default}
         if(head) scrambleHeading(head);
       }
       updateProgress();
+      setTimeout(updateProgress, 550);
     });
   }
 
