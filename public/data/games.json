@@ -24,15 +24,15 @@
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/553850/header.jpg"
   },
   {
-    "appid": 730,
-    "name": "Counter-Strike 2",
-    "hours": 1.2,
-    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg"
-  },
-  {
     "appid": 945360,
     "name": "Among Us",
     "hours": 0.5,
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/945360/header.jpg"
+  },
+  {
+    "appid": 4705510,
+    "name": "Happy Wheels",
+    "hours": 0.2,
+    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/4705510/header.jpg"
   }
 ]
