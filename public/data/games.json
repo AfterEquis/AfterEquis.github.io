@@ -2,20 +2,20 @@
   {
     "appid": 553850,
     "name": "HELLDIVERS™ 2",
-    "hours": 9.2,
+    "hours": 10.7,
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/553850/header.jpg"
+  },
+  {
+    "appid": 359550,
+    "name": "Tom Clancy's Rainbow Six Siege",
+    "hours": 4.7,
+    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/359550/header.jpg"
   },
   {
     "appid": 431960,
     "name": "Wallpaper Engine",
     "hours": 4.2,
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/431960/header.jpg"
-  },
-  {
-    "appid": 359550,
-    "name": "Tom Clancy's Rainbow Six Siege",
-    "hours": 3.8,
-    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/359550/header.jpg"
   },
   {
     "appid": 1233570,
