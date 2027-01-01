@@ -8,7 +8,7 @@
   {
     "appid": 359550,
     "name": "Tom Clancy's Rainbow Six Siege",
-    "hours": 7.8,
+    "hours": 7.5,
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/359550/header.jpg"
   },
   {
@@ -24,15 +24,15 @@
     "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/1233570/header.jpg"
   },
   {
-    "appid": 460920,
-    "name": "Steep",
-    "hours": 2.8,
-    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/460920/header.jpg"
+    "appid": 250820,
+    "name": "SteamVR",
+    "hours": 0.4,
+    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/250820/header.jpg"
   },
   {
-    "appid": 945360,
-    "name": "Among Us",
-    "hours": 0.5,
-    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/945360/header.jpg"
+    "appid": 438100,
+    "name": "VRChat",
+    "hours": 0.2,
+    "image": "https://cdn.cloudflare.steamstatic.com/steam/apps/438100/header.jpg"
   }
 ]
